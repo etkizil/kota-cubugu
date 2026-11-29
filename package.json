@@ -1,0 +1,194 @@
+{
+  "name": "kota-cubugu",
+  "displayName": "ETK's Kota Ekranı",
+  "description": "Claude Code, Codex ve Antigravity kotasını durum çubuğunda ve yan çubuktaki Kota panelinde gösterir.",
+  "version": "0.7.0",
+  "publisher": "yerel",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "extension.js",
+    "okuyucular.js",
+    "panel.js",
+    "media/kota.svg",
+    "README.md"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "kotaCubugu.yenile",
+        "title": "ETK's Kota Ekranı: Şimdi yenile",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "kotaCubugu.yenileniyor",
+        "title": "ETK's Kota Ekranı: Yenileniyor…",
+        "icon": "$(sync~spin)"
+      },
+      {
+        "command": "kotaCubugu.paneliAc",
+        "title": "ETK's Kota Ekranı: Paneli aç"
+      },
+      {
+        "command": "kotaCubugu.claudeIzni",
+        "title": "ETK's Kota Ekranı: Claude Code iznini değiştir"
+      },
+      {
+        "command": "kotaCubugu.ayarlar",
+        "title": "ETK's Kota Ekranı: Ayarlar",
+        "icon": "$(gear)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "kotaCubugu",
+          "title": "ETK's Kota Ekranı",
+          "icon": "media/kota.svg"
+        }
+      ]
+    },
+    "views": {
+      "kotaCubugu": [
+        {
+          "type": "webview",
+          "id": "kotaCubugu.panel",
+          "name": "ETK's Kota Ekranı"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "kotaCubugu.yenile",
+          "when": "view == kotaCubugu.panel && !kotaCubugu.yenileniyor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "kotaCubugu.yenileniyor",
+          "when": "view == kotaCubugu.panel && kotaCubugu.yenileniyor",
+          "group": "navigation@1"
+        },
+        {
+          "command": "kotaCubugu.ayarlar",
+          "when": "view == kotaCubugu.panel",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "kotaCubugu.yenileniyor",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "ETK's Kota Ekranı",
+      "properties": {
+        "kotaCubugu.yenilemeSaniye": {
+          "type": "number",
+          "default": 60,
+          "minimum": 30,
+          "description": "Codex ve Antigravity için yenileme aralığı (saniye). Claude Code en sık 5 dakikada bir sorulur.",
+          "order": 0
+        },
+        "kotaCubugu.dalga": {
+          "type": "boolean",
+          "default": true,
+          "order": 1,
+          "description": "Bir kota değeri değişince çubuk dalgalanarak yeni değerine kaysın. Kapalıyken çubuk doğrudan yeni değere atlar."
+        },
+        "kotaCubugu.dalgaElleYenilemede": {
+          "type": "boolean",
+          "default": true,
+          "order": 2,
+          "description": "↻ ile elle yenileyince, değerler değişmese de bütün çubuklar dalgalanıp durulsun (yenilendiği anlaşılsın)."
+        },
+        "kotaCubugu.dalgaYuksekligi": {
+          "type": "string",
+          "enum": [
+            "dusuk",
+            "orta",
+            "yuksek"
+          ],
+          "enumItemLabels": [
+            "Düşük",
+            "Orta",
+            "Yüksek"
+          ],
+          "enumDescriptions": [
+            "Hafif, ince bir dalga",
+            "Varsayılan",
+            "Belirgin, iri bir dalga (çubuk satırı biraz uzar)"
+          ],
+          "default": "orta",
+          "order": 3,
+          "description": "Dalganın en yüksek tepesinin boyu."
+        },
+        "kotaCubugu.rastgelelik": {
+          "type": "string",
+          "enum": [
+            "yok",
+            "az",
+            "cok"
+          ],
+          "enumItemLabels": [
+            "Yok",
+            "Az",
+            "Çok"
+          ],
+          "enumDescriptions": [
+            "Bütün tepeler eşit yükseklikte (düzenli sinüs)",
+            "Tepe yükseklikleri biraz farklı",
+            "Bazı tepeler yüksek, bazıları neredeyse düz"
+          ],
+          "default": "cok",
+          "order": 4,
+          "description": "Dalga tepelerinin yüksekliği ne kadar rastgele olsun."
+        },
+        "kotaCubugu.dalgaSuresi": {
+          "type": "number",
+          "default": 3.2,
+          "minimum": 1,
+          "maximum": 10,
+          "order": 5,
+          "description": "Dalganın başlayıp tamamen durulmasına kadar geçen süre (saniye)."
+        },
+        "kotaCubugu.renk": {
+          "type": "string",
+          "enum": [
+            "isi",
+            "tema"
+          ],
+          "enumItemLabels": [
+            "Isı haritası",
+            "Tema rengi"
+          ],
+          "enumDescriptions": [
+            "Yeşilden sarı ve turuncu üzerinden kırmızıya renk geçişi; doldukça kırmızı açılır",
+            "Temanın ilerleme çubuğu rengi, tek renk"
+          ],
+          "default": "isi",
+          "order": 6,
+          "description": "Kota çubuklarının renk düzeni."
+        },
+        "kotaCubugu.sifirlanmaSaati": {
+          "type": "boolean",
+          "default": true,
+          "order": 7,
+          "description": "Kalan sürenin yanında sıfırlanma anını parantez içinde göster: 2s 57d (17:22)."
+        }
+      }
+    }
+  }
+}

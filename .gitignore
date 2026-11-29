@@ -1,0 +1,3 @@
+# Derlenen paketler: her sürümde yeniden üretilir, GitHub Releases'a eklenir
+*.vsix
+node_modules/
