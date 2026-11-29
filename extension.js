@@ -36,6 +36,43 @@ function yenilenmeMetni(iso) {
     return `Yenilenme: ${tarih} (${sureMetni(t - Date.now())} sonra)`;
 }
 
+// Sayısal ayarlar: [varsayılan, en az, en çok]. Eski sürümlerin kelime değerleri sayıya çevrilir.
+const SAYI_AYARLARI = {
+    dalgaYuksekligi: [3.5, 0.5, 10],
+    rastgelelik: [88, 0, 100],
+    dalgaSuresi: [3.2, 1, 10],
+    dalgaBoyu: [20, 6, 80],
+    dalgaHizi: [1.5, 0.2, 5],
+    cubukKalinligi: [4, 1, 10]
+};
+const ESKI_DEGERLER = {
+    dalgaYuksekligi: { dusuk: 2, orta: 3.5, yuksek: 5 },
+    rastgelelik: { yok: 0, az: 45, cok: 88 }
+};
+
+function sayiAyar(ayar, ad) {
+    const [vars, enAz, enCok] = SAYI_AYARLARI[ad];
+    let v = ayar.get(ad, vars);
+    if (typeof v === 'string') v = (ESKI_DEGERLER[ad] || {})[v] ?? parseFloat(v.replace(',', '.'));
+    v = Number(v);
+    return isFinite(v) ? Math.max(enAz, Math.min(enCok, v)) : vars;
+}
+
+// Ayar dosyasında eski kelime değeri ("yuksek", "cok") varsa bir kez sayıya çevirip yazar; Ayarlar ekranı geçersiz göstermesin.
+async function eskiAyarlariTasi() {
+    const ayar = vscode.workspace.getConfiguration('kotaCubugu');
+    const kapsamlar = [['globalValue', vscode.ConfigurationTarget.Global], ['workspaceValue', vscode.ConfigurationTarget.Workspace]];
+    for (const ad of Object.keys(ESKI_DEGERLER)) {
+        const i = ayar.inspect(ad) || {};
+        for (const [alan, hedef] of kapsamlar) {
+            const eski = i[alan];
+            if (typeof eski === 'string' && eski in ESKI_DEGERLER[ad]) {
+                try { await ayar.update(ad, ESKI_DEGERLER[ad][eski], hedef); } catch (e) { /* yazılamazsa okurken yine çevrilir */ }
+            }
+        }
+    }
+}
+
 // Kum saatinin yanında parantez içinde sıfırlanma anı: bugünse "16:40", 7 gün içindeyse "Cmt 16:40", daha sonraysa "12 Ara 16:40".
 function sifirSaati(iso, simdi = Date.now()) {
     const t = iso ? Date.parse(iso) : NaN;
@@ -151,9 +188,12 @@ function activate(ctx) {
             ayarlar: {
                 dalga: ayar.get('dalga', true),
                 elleDalga: ayar.get('dalgaElleYenilemede', true),
-                yukseklik: ayar.get('dalgaYuksekligi', 'orta'),
-                rastgelelik: ayar.get('rastgelelik', 'cok'),
-                sure: ayar.get('dalgaSuresi', 3.2),
+                yukseklik: sayiAyar(ayar, 'dalgaYuksekligi'),
+                rastgelelik: sayiAyar(ayar, 'rastgelelik'),
+                sure: sayiAyar(ayar, 'dalgaSuresi'),
+                dalgaBoyu: sayiAyar(ayar, 'dalgaBoyu'),
+                hiz: sayiAyar(ayar, 'dalgaHizi'),
+                kalinlik: sayiAyar(ayar, 'cubukKalinligi'),
                 renk: ayar.get('renk', 'isi')
             },
             zaman: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
@@ -264,6 +304,7 @@ function activate(ctx) {
     );
 
     ciz();
+    eskiAyarlariTasi();
     claudePlani().then(p => { ccPlan = p; ciz(); });
     yenile(false);
     if (ctx.globalState.get(IZIN) === undefined) izinSor();

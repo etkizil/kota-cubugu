@@ -2,9 +2,17 @@
   "name": "kota-cubugu",
   "displayName": "ETK's Kota Ekranı",
   "description": "Claude Code, Codex ve Antigravity kotasını durum çubuğunda ve yan çubuktaki Kota panelinde gösterir.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "yerel",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/etkizil/kota-cubugu.git"
+  },
+  "homepage": "https://github.com/etkizil/kota-cubugu#readme",
+  "bugs": {
+    "url": "https://github.com/etkizil/kota-cubugu/issues"
+  },
   "private": true,
   "engines": {
     "vscode": "^1.85.0"
@@ -18,7 +26,8 @@
     "okuyucular.js",
     "panel.js",
     "media/kota.svg",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -115,46 +124,20 @@
           "description": "↻ ile elle yenileyince, değerler değişmese de bütün çubuklar dalgalanıp durulsun (yenilendiği anlaşılsın)."
         },
         "kotaCubugu.dalgaYuksekligi": {
-          "type": "string",
-          "enum": [
-            "dusuk",
-            "orta",
-            "yuksek"
-          ],
-          "enumItemLabels": [
-            "Düşük",
-            "Orta",
-            "Yüksek"
-          ],
-          "enumDescriptions": [
-            "Hafif, ince bir dalga",
-            "Varsayılan",
-            "Belirgin, iri bir dalga (çubuk satırı biraz uzar)"
-          ],
-          "default": "orta",
+          "type": "number",
+          "default": 3.5,
+          "minimum": 0.5,
+          "maximum": 10,
           "order": 3,
-          "description": "Dalganın en yüksek tepesinin boyu."
+          "markdownDescription": "Dalganın en yüksek tepesinin boyu, **piksel** (0.5–10). Büyüdükçe çubuk satırı da uzar. Eski `dusuk`/`orta`/`yuksek` = 2 / 3.5 / 5."
         },
         "kotaCubugu.rastgelelik": {
-          "type": "string",
-          "enum": [
-            "yok",
-            "az",
-            "cok"
-          ],
-          "enumItemLabels": [
-            "Yok",
-            "Az",
-            "Çok"
-          ],
-          "enumDescriptions": [
-            "Bütün tepeler eşit yükseklikte (düzenli sinüs)",
-            "Tepe yükseklikleri biraz farklı",
-            "Bazı tepeler yüksek, bazıları neredeyse düz"
-          ],
-          "default": "cok",
+          "type": "number",
+          "default": 88,
+          "minimum": 0,
+          "maximum": 100,
           "order": 4,
-          "description": "Dalga tepelerinin yüksekliği ne kadar rastgele olsun."
+          "markdownDescription": "Tepe yüksekliklerinin rastgeleliği, **%** (0–100). `0`: bütün tepeler eşit; `100`: bazı tepeler tamamen düz. Eski `yok`/`az`/`cok` = 0 / 45 / 88."
         },
         "kotaCubugu.dalgaSuresi": {
           "type": "number",
@@ -162,7 +145,7 @@
           "minimum": 1,
           "maximum": 10,
           "order": 5,
-          "description": "Dalganın başlayıp tamamen durulmasına kadar geçen süre (saniye)."
+          "markdownDescription": "Dalganın başlayıp tamamen durulmasına kadar geçen süre, **saniye** (1–10)."
         },
         "kotaCubugu.renk": {
           "type": "string",
@@ -179,14 +162,38 @@
             "Temanın ilerleme çubuğu rengi, tek renk"
           ],
           "default": "isi",
-          "order": 6,
+          "order": 9,
           "description": "Kota çubuklarının renk düzeni."
         },
         "kotaCubugu.sifirlanmaSaati": {
           "type": "boolean",
           "default": true,
-          "order": 7,
+          "order": 10,
           "description": "Kalan sürenin yanında sıfırlanma anını parantez içinde göster: 2s 57d (17:22)."
+        },
+        "kotaCubugu.dalgaBoyu": {
+          "type": "number",
+          "default": 20,
+          "minimum": 6,
+          "maximum": 80,
+          "order": 6,
+          "markdownDescription": "İki tepe arasındaki uzaklık, **piksel** (6–80). Küçük: sık, kıvrık dalga; büyük: uzun, yayvan dalga."
+        },
+        "kotaCubugu.dalgaHizi": {
+          "type": "number",
+          "default": 1.5,
+          "minimum": 0.2,
+          "maximum": 5,
+          "order": 7,
+          "markdownDescription": "Dalganın akış hızı, **saniyede geçen tepe sayısı** (0.2–5)."
+        },
+        "kotaCubugu.cubukKalinligi": {
+          "type": "number",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 10,
+          "order": 8,
+          "markdownDescription": "Kota çubuğunun kalınlığı, **piksel** (1–10)."
         }
       }
     }

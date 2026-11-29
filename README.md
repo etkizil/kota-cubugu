@@ -34,14 +34,19 @@ Panel başlığındaki ⚙ ya da **Ayarlar → ETK's Kota Ekranı**. Değişikli
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `kotaCubugu.yenilemeSaniye` | 60 | Codex ve Antigravity yenileme aralığı. Claude Code en sık 5 dakikada bir sorulur. |
+| `kotaCubugu.yenilemeSaniye` | 60 | Codex ve Antigravity yenileme aralığı, saniye (en az 30). Claude Code en sık 5 dakikada bir sorulur. |
 | `kotaCubugu.dalga` | açık | Değer değişince çubuk dalgalanarak kayar; kapalıyken doğrudan atlar. |
 | `kotaCubugu.dalgaElleYenilemede` | açık | ↻ ile yenileyince bütün çubuklar dalgalanıp durulur. |
-| `kotaCubugu.dalgaYuksekligi` | orta | düşük / orta / yüksek. |
-| `kotaCubugu.rastgelelik` | çok | Tepe yükseklikleri: yok (eşit) / az / çok. |
+| `kotaCubugu.dalgaYuksekligi` | 3.5 | En yüksek tepenin boyu, piksel (0.5–10). |
+| `kotaCubugu.rastgelelik` | 88 | Tepe yüksekliklerinin rastgeleliği, % (0 = eşit tepeler, 100 = bazıları düz). |
 | `kotaCubugu.dalgaSuresi` | 3.2 | Dalganın durulma süresi, saniye (1–10). |
+| `kotaCubugu.dalgaBoyu` | 20 | İki tepe arası, piksel (6–80). |
+| `kotaCubugu.dalgaHizi` | 1.5 | Akış hızı, saniyede geçen tepe (0.2–5). |
+| `kotaCubugu.cubukKalinligi` | 4 | Çubuk kalınlığı, piksel (1–10). |
 | `kotaCubugu.renk` | ısı haritası | Isı haritası (yeşil → kırmızı) ya da tema rengi. |
 | `kotaCubugu.sifirlanmaSaati` | açık | Kalan sürenin yanında `(17:22)` gibi sıfırlanma anı. |
+
+Eski sürümlerdeki kelime değerleri (`yuksek`, `cok` gibi) ilk açılışta kendiliğinden sayıya çevrilir.
 
 ## Kurulum
 

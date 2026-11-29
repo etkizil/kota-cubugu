@@ -67,7 +67,7 @@ function sayfa(nonce) {
   .yuzde { flex: none; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
   .iz { display: block; width: calc(100% - 4px); margin: 0 2px; overflow: visible; } /* yükseklik dalga ayarından */
-  .iz path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .iz path { fill: none; stroke-width: var(--kalinlik, 4px); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
   .iz .bos { stroke: color-mix(in srgb, var(--vscode-foreground) 16%, transparent); }
   .iz .dolu { stroke: url(#isi); } /* ısı haritası: renk çubuğun konumuna bağlı, doldukça kırmızı açılır */
   .tema-renk .iz .dolu { stroke: var(--vscode-progressBar-background, #0E70C0); }
@@ -154,13 +154,11 @@ function sayfa(nonce) {
   // Değer değişince dolu kısım bir süre ilerleyen bir dalga olur, sonra düzleşir.
   // Her tepe ve çukurun yüksekliği rastgeledir; yükseklikler dalgayla birlikte kayar, her değişimde desen yenilenir.
   // Ayarlar (Ayarlar → ETK's Kota Ekranı) modelle gelir; ayarUygula() bu değerleri günceller.
-  const DALGA_PX = 20;
+  let DALGA_PX = 20, HIZ = 1.5, KALINLIK = 4;             // tepeler arası px; saniyede tepe; çubuk kalınlığı px
   let DALGA_MS = 3200, GECIS_MS = 1100, SONUM_MS = 1000; // toplam süre, değere kayma, sönme
   let GENLIK_PX = 3.5, YUKSEKLIK = 12, ORTA = 6;          // en yüksek tepe; çubuk yüksekliği (tepe + kalınlık)
   let EN_AZ = 0.12;                                       // en alçak tepe, en yükseğin bu kadarı
   let ayar = { dalga: true, elleDalga: true };
-  const GENLIKLER = { dusuk: 2, orta: 3.5, yuksek: 5 };
-  const RASTGELELIK = { yok: 1, az: 0.55, cok: 0.12 };
 
   function ayarUygula(a) {
     a = a || {};
@@ -169,10 +167,16 @@ function sayfa(nonce) {
     DALGA_MS = sure * 1000;
     GECIS_MS = Math.min(1100, DALGA_MS * 0.45);
     SONUM_MS = Math.min(1000, DALGA_MS * 0.4);
-    GENLIK_PX = GENLIKLER[a.yukseklik] || GENLIKLER.orta;
-    YUKSEKLIK = Math.ceil(2 * GENLIK_PX + 5); // 4 px kalınlık + 1 px pay
+    // Sayılar extension.js'te sınırlanır; burada yalnız güvenlik için yeniden kırpılır.
+    const sayi = (v, vars, enAz, enCok) => { v = Number(v); return isFinite(v) ? Math.max(enAz, Math.min(enCok, v)) : vars; };
+    GENLIK_PX = sayi(a.yukseklik, 3.5, 0.5, 10);
+    EN_AZ = 1 - sayi(a.rastgelelik, 88, 0, 100) / 100;
+    DALGA_PX = sayi(a.dalgaBoyu, 20, 6, 80);
+    HIZ = sayi(a.hiz, 1.5, 0.2, 5);
+    KALINLIK = sayi(a.kalinlik, 4, 1, 10);
+    YUKSEKLIK = Math.ceil(2 * GENLIK_PX + KALINLIK + 1); // tepe payı + kalınlık + 1 px
     ORTA = YUKSEKLIK / 2;
-    EN_AZ = RASTGELELIK[a.rastgelelik] != null ? RASTGELELIK[a.rastgelelik] : RASTGELELIK.cok;
+    document.body.style.setProperty('--kalinlik', KALINLIK + 'px');
     document.body.classList.toggle('tema-renk', a.renk === 'tema');
   }
   const hareketsiz = () => azHareket.matches || !ayar.dalga;
@@ -211,7 +215,7 @@ function sayfa(nonce) {
   function cubukCiz(d, genlik, faz) {
     if (!d.w) d.w = d.svg.getBoundingClientRect().width || 260;
     d.dolu.setAttribute('d', dalgaYolu(d.g, genlik, faz, d.w, d.tohum));
-    const bas = d.g <= 0 ? 0 : d.g + 700 / d.w; // dolu ile boş arasında küçük aralık
+    const bas = d.g <= 0 ? 0 : d.g + (KALINLIK + 3) * 100 / d.w; // dolu ile boş arasında küçük aralık
     d.bos.setAttribute('d', bas >= 100 ? '' : 'M' + bas.toFixed(2) + ' ' + ORTA + 'H100');
     d.yuzde.textContent = Math.round(d.g) + '%';
   }
@@ -231,7 +235,7 @@ function sayfa(nonce) {
       const k = Math.min(1, t / GECIS_MS);
       d.g = d.g0 + (d.h - d.g0) * (1 - Math.pow(1 - k, 3));
       const genlik = Math.min(1, t / 200) * Math.min(1, (DALGA_MS - t) / SONUM_MS);
-      cubukCiz(d, genlik, t / 1000 * 2 * Math.PI * 1.5);
+      cubukCiz(d, genlik, t / 1000 * 2 * Math.PI * HIZ);
       suren = true;
     }
     if (suren) kare = requestAnimationFrame(kareCiz);
