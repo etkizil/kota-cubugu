@@ -51,3 +51,11 @@ npx --yes @vscode/vsce package --allow-missing-repository --skip-license
 ```
 
 Sonra pencereyi yeniden yükle (**Developer: Reload Window**).
+
+## Not
+
+Resmi bir eklenti değildir; Anthropic, OpenAI ve Google ile bağlantısı yoktur. Hizmet logoları sahiplerine aittir ve
+yalnız hangi hizmetin gösterildiğini belirtmek için kullanılır. Kota bilgileri bu hizmetlerin belgelenmemiş
+uç noktalarından ve yerel dosyalarından okunur; sağlayıcılar değiştirirse çalışmayabilir.
+
+Lisans: [MIT](LICENSE)
